@@ -1,0 +1,1579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V.N.C. Diesel Indent Hub</title>
+  <!-- Tailwind CSS for responsive industrial app chrome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for real Excel (.xlsx) Export & Import -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            forest: {
+              50: '#f1f8f2',
+              100: '#dcf0df',
+              200: '#bbe0c1',
+              700: '#25702a',
+              800: '#1B5E20',
+              900: '#134617',
+              950: '#0b2b0e',
+            },
+            gold: {
+              50: '#fdfaf0',
+              100: '#f9f0d2',
+              400: '#dfb93b',
+              500: '#C9A227',
+              600: '#a8841a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f4;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* ========================================================================
+       EXACT 2-UP 21.2cm x 14.8cm SLIP STYLES (Matches StarBasic Draw 1:1)
+       ======================================================================== */
+    .slip-preview-stage {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .slip-scale-wrapper {
+      position: relative;
+      transform-origin: top left;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      background: #ffffff;
+    }
+
+    .slip-sheet-2up {
+      position: relative;
+      width: 21.2cm;
+      height: 14.8cm;
+      background: #FFFFFF;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      box-sizing: border-box;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .slip-half {
+      position: absolute;
+      top: 0cm;
+      width: 10.6cm;
+      height: 14.8cm;
+      box-sizing: border-box;
+    }
+
+    .slip-half-left { left: 0cm; }
+    .slip-half-right { left: 10.6cm; }
+
+    /* Optional subtle center cut guide on screen only */
+    .slip-cut-guide {
+      position: absolute;
+      left: 10.6cm;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(0, 0, 128, 0.2);
+      pointer-events: none;
+    }
+
+    /* Box 1: Header Border */
+    .sb-box-1 {
+      position: absolute;
+      left: 0.25cm;
+      top: 0.25cm;
+      width: 10.1cm;
+      height: 2.45cm;
+      border: 0.03cm solid #000080;
+      background: transparent;
+      box-sizing: border-box;
+    }
+
+    .sb-logo-left {
+      position: absolute;
+      left: 0.65cm;
+      top: 0.50cm;
+      width: 1.8cm;
+      height: 2.0cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sb-logo-right {
+      position: absolute;
+      left: 8.50cm;
+      top: 0.50cm;
+      width: 1.8cm;
+      height: 2.0cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sb-logo-left img,
+    .sb-logo-right img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .sb-header-text {
+      position: absolute;
+      left: 2.15cm;
+      top: 0.35cm;
+      width: 6.5cm;
+      height: 1.3cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 8pt;
+      text-align: center;
+      line-height: 1.3;
+      color: #000000;
+      z-index: 2;
+    }
+
+    /* Box 2: INDENT Title Bar */
+    .sb-box-2 {
+      position: absolute;
+      left: 0.25cm;
+      top: 3.00cm;
+      width: 10.1cm;
+      height: 0.50cm;
+      border: 0.03cm solid #000080;
+      background: #EBF0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: bold;
+      font-size: 11pt;
+      color: #000080;
+      box-sizing: border-box;
+    }
+
+    /* Box 3: Details Box */
+    .sb-box-3 {
+      position: absolute;
+      left: 0.25cm;
+      top: 3.80cm;
+      width: 10.1cm;
+      height: 1.70cm;
+      border: 0.03cm solid #000080;
+      box-sizing: border-box;
+    }
+
+    .sb-indent-no {
+      position: absolute;
+      left: 0.40cm;
+      top: 3.95cm;
+      width: 4.5cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      color: #000000;
+      white-space: pre;
+    }
+
+    .sb-vehicle-no {
+      position: absolute;
+      left: 0.40cm;
+      top: 4.75cm;
+      width: 5.5cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      color: #000000;
+      white-space: pre;
+    }
+
+    .sb-date {
+      position: absolute;
+      left: 5.60cm;
+      top: 4.75cm;
+      width: 4.5cm;
+      text-align: right;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      color: #000000;
+      white-space: pre;
+    }
+
+    /* Box 4: Fuel Items Box */
+    .sb-box-4 {
+      position: absolute;
+      left: 0.25cm;
+      top: 5.80cm;
+      width: 10.1cm;
+      height: 2.80cm;
+      border: 0.03cm solid #000080;
+      box-sizing: border-box;
+    }
+
+    .sb-issue-hdr {
+      position: absolute;
+      left: 0.40cm;
+      top: 6.00cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+    }
+
+    .sb-petrol {
+      position: absolute;
+      left: 0.40cm;
+      top: 6.75cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .sb-diesel {
+      position: absolute;
+      left: 6.00cm;
+      top: 6.75cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .sb-diesel-mask {
+      position: absolute;
+      left: 7.75cm;
+      top: 6.70cm;
+      min-width: 1.25cm;
+      height: 0.40cm;
+      padding: 0 2px;
+      background: #FFFFFF;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      font-weight: bold;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      box-sizing: border-box;
+    }
+
+    .sb-oil {
+      position: absolute;
+      left: 0.40cm;
+      top: 7.55cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    .sb-grease {
+      position: absolute;
+      left: 6.00cm;
+      top: 7.55cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    /* Box 5: Routing & Signature Box */
+    .sb-box-5 {
+      position: absolute;
+      left: 0.25cm;
+      top: 8.90cm;
+      width: 10.1cm;
+      height: 5.50cm;
+      border: 0.03cm solid #000080;
+      box-sizing: border-box;
+    }
+
+    .sb-from {
+      position: absolute;
+      left: 0.40cm;
+      top: 9.00cm;
+      width: 9.5cm;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10pt;
+      color: #000000;
+      word-wrap: break-word;
+      line-height: 1.35;
+    }
+
+    .sb-signature {
+      position: absolute;
+      left: 7.10cm;
+      top: 13.60cm;
+      width: 3.0cm;
+      text-align: right;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    /* Toast */
+    .toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1 !important;
+      transform: translate(-50%, 0) !important;
+      pointer-events: auto !important;
+    }
+
+    /* Tab Button Active State */
+    .nav-tab.active {
+      background-color: #f4f6f4;
+      color: #1B5E20;
+      border-bottom: 3px solid #C9A227;
+    }
+
+    /* ========================================================================
+       EXACT 21.2cm x 14.8cm PRINT ENGINE
+       ======================================================================== */
+    @page {
+      size: 21.2cm 14.8cm;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 21.2cm !important;
+        height: 14.8cm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: hidden !important;
+      }
+
+      /* Hide all app UI chrome */
+      .no-print {
+        display: none !important;
+      }
+
+      /* Show dedicated print root */
+      #print-only-root {
+        display: block !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 21.2cm !important;
+        height: 14.8cm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        z-index: 99999 !important;
+      }
+
+      .slip-cut-guide {
+        display: none !important;
+      }
+    }
+
+    #print-only-root {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <!-- ======================================================================
+       APP CHROME (Hidden during Print)
+       ====================================================================== -->
+  <div class="no-print">
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-forest-900 via-forest-800 to-forest-900 text-white shadow-md sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 pt-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+          <!-- Brand -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 border border-gold-400/50 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+                <path d="M15 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2v0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 4"/>
+                <path d="M7 10h4"/>
+                <path d="M2 22h14"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">V.N.C. Diesel Indent Hub</h1>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-gold-100">
+                  <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-gold-400"></span>
+                  <span id="sync-status-text">Local Mode (Offline)</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Lookup by Indent No. (Matches Macro InputBox) -->
+          <form id="quick-lookup-form" class="flex items-center gap-1.5 bg-white/10 p-1 rounded-xl border border-white/15 w-full sm:w-auto">
+            <input id="quick-lookup-input" type="number" min="1" placeholder="Quick Lookup Indent No..." class="bg-white text-slate-900 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg w-full sm:w-48 focus:outline-none tabular-nums">
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold whitespace-nowrap transition">
+              Load Slip
+            </button>
+          </form>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="grid grid-cols-3 gap-1.5" role="tablist">
+          <button type="button" class="nav-tab active py-2.5 px-2 rounded-t-xl bg-white/10 hover:bg-white/20 text-white/90 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition" data-tab="tab-entry">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span class="truncate">New Indent &amp; Slip</span>
+          </button>
+          <button type="button" class="nav-tab py-2.5 px-2 rounded-t-xl bg-white/10 hover:bg-white/20 text-white/90 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition" data-tab="tab-log">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+            <span class="truncate">Master Log (<span id="tab-log-count">0</span>)</span>
+          </button>
+          <button type="button" class="nav-tab py-2.5 px-2 rounded-t-xl bg-white/10 hover:bg-white/20 text-white/90 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition" data-tab="tab-setup">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="truncate">Logos &amp; Shared Sync</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 mt-5">
+
+      <!-- ==================================================================
+           TAB 1: NEW INDENT & LIVE 2-UP SLIP PREVIEW
+           ================================================================== -->
+      <section id="tab-entry" class="tab-panel">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Entry Form (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Diesel Indent Entry</h2>
+                <p class="text-xs text-slate-500">Live updates the 2-up slip on the right</p>
+              </div>
+              <button id="btn-reset-form" type="button" class="text-xs font-bold text-forest-800 hover:underline px-2 py-1 rounded bg-forest-50">
+                + New Indent
+              </button>
+            </div>
+
+            <form id="indent-form" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="f-indent-no" class="block text-xs font-bold text-slate-700 mb-1">Indent No.</label>
+                  <input id="f-indent-no" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+                <div>
+                  <label for="f-date" class="block text-xs font-bold text-slate-700 mb-1">Date (YYYY-MM-DD)</label>
+                  <input id="f-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="f-vehicle" class="block text-xs font-bold text-slate-700 mb-1">Vehicle No.</label>
+                  <input id="f-vehicle" type="text" required placeholder="TN 47 AB 1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold uppercase focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+                <div>
+                  <label for="f-diesel" class="block text-xs font-bold text-slate-700 mb-1">Diesel Value (<span id="f-diesel-unit-lbl">₹ / Ltr</span>)</label>
+                  <input id="f-diesel" type="number" min="0" step="any" required placeholder="e.g. 5000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+              </div>
+
+              <div>
+                <label for="f-product" class="block text-xs font-bold text-slate-700 mb-1">Product</label>
+                <input id="f-product" type="text" list="product-presets" required placeholder="Roofing Sheets" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                <datalist id="product-presets">
+                  <option value="Roofing Sheets">
+                  <option value="TMT Rebars">
+                  <option value="Cool Panels">
+                  <option value="Coils">
+                  <option value="Purlins &amp; Accessories">
+                </datalist>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="f-transport" class="block text-xs font-bold text-slate-700 mb-1">Transport</label>
+                  <input id="f-transport" type="text" required placeholder="e.g. VNC Logistics" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+                <div>
+                  <label for="f-destination" class="block text-xs font-bold text-slate-700 mb-1">Destination</label>
+                  <input id="f-destination" type="text" required placeholder="e.g. Trichy" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-forest-800 focus:ring-2 focus:ring-forest-800/15">
+                </div>
+              </div>
+
+              <!-- Derived Preview -->
+              <div class="bg-forest-50 border border-forest-100 rounded-xl p-2.5 text-xs text-forest-900">
+                <span class="font-bold">Slip Routing Line:</span>
+                <span id="f-from-preview" class="ml-1">From:  — / — / —</span>
+              </div>
+
+              <!-- Submit Buttons -->
+              <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-save-indent" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-forest-800 hover:bg-forest-900 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span id="btn-save-text">Save to Master Log</span>
+                </button>
+                <button id="btn-save-and-print" type="button" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-600 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span>Save &amp; Print</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Column: Live Exact 2-Up Slip Preview (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Exact 2-Up Slip Preview (21.2 × 14.8 cm)</h2>
+                <p class="text-xs text-slate-500">1:1 replica of V.N.C. OpenOffice Draw slip — two identical copies side-by-side</p>
+              </div>
+              <button id="btn-print-slip" type="button" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Print 2-Up Slip (21.2 × 14.8 cm)</span>
+              </button>
+            </div>
+
+            <!-- Responsive Scaled Preview Container -->
+            <div id="slip-preview-stage" class="slip-preview-stage">
+              <div id="slip-scale-wrapper" class="slip-scale-wrapper">
+                <!-- Populated dynamically with exact 2-up DOM -->
+                <div id="preview-slip-mount"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+              <span>Print Tip: In the print dialog, set <strong>Margins: None</strong> and enable <strong>Background graphics</strong>.</span>
+              <span class="font-semibold text-forest-800">Scale: <span id="preview-scale-pct">100%</span></span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: MASTER VERIFICATION LOG
+           ================================================================== -->
+      <section id="tab-log" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Master Verification Log</h2>
+              <p class="text-xs text-slate-500">Click any row to load its exact 2-up slip preview for reprinting.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-refresh-cloud" type="button" class="px-3 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-900 border border-forest-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span>Refresh Shared Sheet</span>
+              </button>
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Import Excel/CSV</span>
+                <input id="input-import-excel" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+              </label>
+              <button id="btn-export-xlsx" type="button" class="px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Export Excel (.xlsx)</span>
+              </button>
+              <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="flex flex-col sm:flex-row gap-2.5 items-center justify-between">
+            <div class="relative w-full sm:max-w-md">
+              <input id="log-search" type="text" placeholder="Search by Indent No., Vehicle No., Date, or Destination..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium focus:outline-none focus:border-forest-800">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="text-xs font-semibold text-slate-600 tabular-nums">
+              Showing <strong id="log-showing-count" class="text-forest-900">0</strong> records • Total Diesel Value: <strong id="log-total-diesel" class="text-forest-900">0</strong>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-forest-50 text-forest-950 border-b border-slate-200">
+                  <th class="py-3 px-3.5 font-bold">Indent No</th>
+                  <th class="py-3 px-3.5 font-bold">Date</th>
+                  <th class="py-3 px-3.5 font-bold">Vehicle No</th>
+                  <th class="py-3 px-3.5 font-bold">Diesel Value</th>
+                  <th class="py-3 px-3.5 font-bold">Product</th>
+                  <th class="py-3 px-3.5 font-bold">Transport</th>
+                  <th class="py-3 px-3.5 font-bold">Destination</th>
+                  <th class="py-3 px-3.5 font-bold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="master-log-tbody" class="divide-y divide-slate-100">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: LOGOS & SHARED EXCEL SYNC SETUP
+           ================================================================== -->
+      <section id="tab-setup" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+          <!-- Logos & Formatting Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Slip Logos &amp; Formatting</h2>
+              <p class="text-xs text-slate-500">Upload your official logos once—they are saved in your browser and appear on every 2-up slip.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- VNC Logo -->
+              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
+                <div class="text-xs font-bold text-slate-800">Left Logo (vnc_logo.jpg)</div>
+                <div id="setup-vnc-preview" class="h-24 bg-white border border-slate-200 rounded-lg flex items-center justify-center p-2 overflow-hidden"></div>
+                <div class="flex items-center gap-2">
+                  <label class="flex-1 cursor-pointer text-center py-1.5 px-2.5 rounded-lg bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold transition">
+                    Upload Logo
+                    <input id="upload-vnc-logo" type="file" accept="image/*" class="hidden">
+                  </label>
+                  <button id="clear-vnc-logo" type="button" class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-red-50 hover:text-red-600 text-xs font-bold transition">Reset</button>
+                </div>
+              </div>
+
+              <!-- IndianOil Logo -->
+              <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2.5">
+                <div class="text-xs font-bold text-slate-800">Right Logo (indianoil_logo.jpg)</div>
+                <div id="setup-ioc-preview" class="h-24 bg-white border border-slate-200 rounded-lg flex items-center justify-center p-2 overflow-hidden"></div>
+                <div class="flex items-center gap-2">
+                  <label class="flex-1 cursor-pointer text-center py-1.5 px-2.5 rounded-lg bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold transition">
+                    Upload Logo
+                    <input id="upload-ioc-logo" type="file" accept="image/*" class="hidden">
+                  </label>
+                  <button id="clear-ioc-logo" type="button" class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:bg-red-50 hover:text-red-600 text-xs font-bold transition">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Currency Prefix Toggle -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-bold text-slate-900">Show ₹ Prefix on Diesel Value</div>
+                <p class="text-xs text-slate-500">Matches StarBasic <code class="bg-slate-100 px-1 rounded">Format(dDieselLiters, "₹0")</code>. Turn off to print plain liters.</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="toggle-rupee-prefix" type="checkbox" checked class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-forest-800"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Shared Google Sheets Sync Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Shared Central Excel / Google Sheet Sync</h2>
+              <p class="text-xs text-slate-500">Connect everyone's phone or PC to one common <strong>Master Verification Log</strong> spreadsheet (downloadable as Excel anytime).</p>
+            </div>
+
+            <div class="space-y-2">
+              <label for="cloud-url-input" class="block text-xs font-bold text-slate-700">Google Apps Script Web App URL</label>
+              <div class="flex gap-2">
+                <input id="cloud-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-forest-800">
+                <button id="btn-save-cloud-url" type="button" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-900 text-white text-xs font-bold whitespace-nowrap transition">Save &amp; Connect</button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Leave blank to use offline Local Mode.</span>
+                <button id="btn-clear-cloud-url" type="button" class="text-red-600 hover:underline font-semibold">Disconnect</button>
+              </div>
+            </div>
+
+            <!-- Setup Instructions -->
+            <div class="bg-forest-50 border border-forest-100 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
+              <div class="font-bold text-forest-900">5-Minute Setup (Free for Unlimited Users):</div>
+              <ol class="list-decimal list-inside space-y-1">
+                <li>Create a new Google Sheet and rename the bottom tab to <strong>Master Verification Log</strong>.</li>
+                <li>Click <strong>Extensions → Apps Script</strong>, delete any existing code, and paste the script below.</li>
+                <li>Click <strong>Deploy → New deployment → Web app</strong>.</li>
+                <li>Set <em>Execute as</em>: <strong>Me</strong>, and <em>Who has access</em>: <strong>Anyone</strong>. Click <strong>Deploy</strong>.</li>
+                <li>Copy the Web App URL and paste it in the box above. Share this HTML file (or URL) with your team!</li>
+              </ol>
+            </div>
+
+            <!-- Apps Script Code Box -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Google Apps Script Backend Code</span>
+                <button id="btn-copy-gas" type="button" class="px-3 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold transition">
+                  Copy Script Code
+                </button>
+              </div>
+              <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 text-[11px] p-3 rounded-xl overflow-x-auto max-h-56 leading-relaxed font-mono"></pre>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       PRINT-ONLY ROOT (Exact 21.2cm x 14.8cm 2-Up Output)
+       ====================================================================== -->
+  <div id="print-only-root"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg border border-gold-400/40"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         Constants & Default Placeholders
+         ====================================================================== */
+      const STORAGE_LOGS = 'vnc_diesel_master_log_v1';
+      const STORAGE_SETTINGS = 'vnc_diesel_settings_v1';
+
+      const DEFAULT_VNC_SVG = `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="16" width="108" height="88" rx="10" fill="#EBF0FF" stroke="#000080" stroke-width="4"/>
+          <text x="60" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#000080">V.N.C.</text>
+          <text x="60" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="#000080">GROUP</text>
+        </svg>
+      `;
+
+      const DEFAULT_IOC_SVG = `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="52" fill="#FFF7ED" stroke="#000080" stroke-width="5"/>
+          <rect x="10" y="46" width="100" height="28" fill="#000080"/>
+          <text x="60" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="17" fill="#FFFFFF">IndianOil</text>
+        </svg>
+      `;
+
+      const GAS_BACKEND_CODE = `// V.N.C. Diesel Indent Hub - Shared Master Verification Log Backend
+const SHEET_NAME = 'Master Verification Log';
+const HEADERS = ['Indent No', 'Date', 'Vehicle No', 'Diesel Value', 'Product', 'Transport', 'Destination'];
+
+function getOrCreateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(HEADERS);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  try {
+    const sheet = getOrCreateSheet();
+    const values = sheet.getDataRange().getValues();
+    const rows = [];
+    for (let i = 1; i < values.length; i++) {
+      if (values[i][0] === '' || values[i][0] === null) continue;
+      let d = values[i][1];
+      if (d instanceof Date) {
+        d = Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      rows.push({
+        indentNo: Number(values[i][0]),
+        date: String(d).slice(0, 10),
+        vehicleNo: String(values[i][2] || ''),
+        dieselValue: Number(values[i][3] || 0),
+        product: String(values[i][4] || ''),
+        transport: String(values[i][5] || ''),
+        destination: String(values[i][6] || '')
+      });
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, rows }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const sheet = getOrCreateSheet();
+    const lastRow = sheet.getLastRow();
+    let nextIndent = Number(data.indentNo) || 1001;
+
+    // Prevent duplicate Indent No. when multiple users submit simultaneously
+    if (lastRow > 1) {
+      const existing = sheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(Number);
+      const maxExisting = Math.max(...existing.filter(n => !isNaN(n)), 1000);
+      if (existing.includes(nextIndent)) {
+        nextIndent = maxExisting + 1;
+      }
+    }
+
+    sheet.appendRow([
+      nextIndent,
+      String(data.date || '').slice(0, 10),
+      String(data.vehicleNo || '').toUpperCase(),
+      Number(data.dieselValue || 0),
+      String(data.product || ''),
+      String(data.transport || ''),
+      String(data.destination || '')
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, indentNo: nextIndent }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+      /* ======================================================================
+         Application State
+         ====================================================================== */
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      const defaultLogs = [
+        {
+          indentNo: 1001,
+          date: getTodayStr(),
+          vehicleNo: 'TN 47 AB 1234',
+          dieselValue: 5000,
+          product: 'Roofing Sheets',
+          transport: 'VNC Logistics',
+          destination: 'Trichy'
+        },
+        {
+          indentNo: 1002,
+          date: getTodayStr(),
+          vehicleNo: 'TN 47 CD 8899',
+          dieselValue: 3500,
+          product: 'TMT Rebars',
+          transport: 'Sri Murugan Transports',
+          destination: 'Coimbatore'
+        }
+      ];
+
+      let state = {
+        logs: [],
+        settings: {
+          cloudUrl: '',
+          rupeePrefix: true,
+          vncLogo: '',
+          iocLogo: ''
+        }
+      };
+
+      /* ======================================================================
+         Persistence Helpers
+         ====================================================================== */
+      function loadLocalState() {
+        try {
+          const savedSettings = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || 'null');
+          if (savedSettings) {
+            state.settings = { ...state.settings, ...savedSettings };
+          }
+        } catch (e) { /* ignore */ }
+
+        try {
+          const savedLogs = JSON.parse(localStorage.getItem(STORAGE_LOGS) || 'null');
+          if (Array.isArray(savedLogs) && savedLogs.length > 0) {
+            state.logs = savedLogs;
+          } else {
+            state.logs = defaultLogs.slice();
+            saveLocalLogs();
+          }
+        } catch (e) {
+          state.logs = defaultLogs.slice();
+        }
+      }
+
+      function saveLocalLogs() {
+        try {
+          localStorage.setItem(STORAGE_LOGS, JSON.stringify(state.logs));
+        } catch (e) { /* ignore quota */ }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+        } catch (e) {
+          showToast('Storage full — try smaller logo images');
+        }
+      }
+
+      function getNextIndentNo() {
+        if (!state.logs.length) return 1001;
+        const maxNo = Math.max(...state.logs.map((r) => Number(r.indentNo) || 0), 1000);
+        return maxNo + 1;
+      }
+
+      /* ======================================================================
+         Toast Notification
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      /* ======================================================================
+         Tab Switching
+         ====================================================================== */
+      const tabBtns = document.querySelectorAll('.nav-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabId) {
+        tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+        tabPanels.forEach((p) => p.classList.toggle('hidden', p.id !== tabId));
+        if (tabId === 'tab-entry') {
+          requestAnimationFrame(scaleSlipPreview);
+        }
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* ======================================================================
+         Exact 2-Up Slip HTML Builder (1:1 StarBasic Draw Coordinates)
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildSingleHalfHtml(data, sideClass) {
+        const vncHtml = state.settings.vncLogo
+          ? `<img src="${state.settings.vncLogo}" alt="VNC Logo">`
+          : DEFAULT_VNC_SVG;
+        const iocHtml = state.settings.iocLogo
+          ? `<img src="${state.settings.iocLogo}" alt="IndianOil Logo">`
+          : DEFAULT_IOC_SVG;
+
+        const dieselNum = data.dieselValue !== '' && data.dieselValue !== null && !isNaN(Number(data.dieselValue))
+          ? Math.round(Number(data.dieselValue))
+          : '';
+        const dieselFormatted = dieselNum === ''
+          ? ''
+          : (state.settings.rupeePrefix ? `₹${dieselNum}` : `${dieselNum}`);
+
+        const fromCombined = `${data.product || ''} / ${data.transport || ''} / ${data.destination || ''}`;
+        const date10 = String(data.date || '').slice(0, 10);
+
+        return `
+          <div class="slip-half ${sideClass}">
+            <!-- Box 1: Header Border & Logos -->
+            <div class="sb-box-1"></div>
+            <div class="sb-logo-left">${vncHtml}</div>
+            <div class="sb-logo-right">${iocHtml}</div>
+            <div class="sb-header-text">
+              V.N.C. GAS STATION<br>
+              Dealer: Indian Oil Corporation Ltd.,<br>
+              No. B-35, Trichy Main Road, Gandhigramam, Karur - 639004 TN.<br>
+              Ph: +91 4324 266266.<br>
+              E-mail: info@vncgroup.com
+            </div>
+
+            <!-- Box 2: INDENT Title Bar -->
+            <div class="sb-box-2">INDENT</div>
+
+            <!-- Box 3: Details Box -->
+            <div class="sb-box-3"></div>
+            <div class="sb-indent-no">Indent No.   ${escapeHtml(data.indentNo)}</div>
+            <div class="sb-vehicle-no">Vehicle No. :  ${escapeHtml(data.vehicleNo)}</div>
+            <div class="sb-date">Date:  ${escapeHtml(date10)}</div>
+
+            <!-- Box 4: Fuel Items Box -->
+            <div class="sb-box-4"></div>
+            <div class="sb-issue-hdr">Please issue the following:</div>
+            <div class="sb-petrol">Petrol/XP ............ Liters</div>
+            <div class="sb-diesel">Diesel/XG ............ Liters</div>
+            <div class="sb-diesel-mask">${escapeHtml(dieselFormatted)}</div>
+            <div class="sb-oil">Oil ....................... Liters</div>
+            <div class="sb-grease">Grease ................. Kg</div>
+
+            <!-- Box 5: Routing & Signature Box -->
+            <div class="sb-box-5"></div>
+            <div class="sb-from">From:  ${escapeHtml(fromCombined)}</div>
+            <div class="sb-signature">Signature</div>
+          </div>
+        `;
+      }
+
+      function build2UpSlipHtml(data) {
+        return `
+          <div class="slip-sheet-2up">
+            ${buildSingleHalfHtml(data, 'slip-half-left')}
+            <div class="slip-cut-guide"></div>
+            ${buildSingleHalfHtml(data, 'slip-half-right')}
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         Form & Live Preview Sync
+         ====================================================================== */
+      const fIndentNo = document.getElementById('f-indent-no');
+      const fDate = document.getElementById('f-date');
+      const fVehicle = document.getElementById('f-vehicle');
+      const fDiesel = document.getElementById('f-diesel');
+      const fProduct = document.getElementById('f-product');
+      const fTransport = document.getElementById('f-transport');
+      const fDestination = document.getElementById('f-destination');
+
+      function getFormData() {
+        return {
+          indentNo: fIndentNo.value.trim(),
+          date: fDate.value.trim(),
+          vehicleNo: fVehicle.value.trim().toUpperCase(),
+          dieselValue: fDiesel.value.trim(),
+          product: fProduct.value.trim(),
+          transport: fTransport.value.trim(),
+          destination: fDestination.value.trim()
+        };
+      }
+
+      function setFormData(rec) {
+        fIndentNo.value = rec.indentNo ?? '';
+        fDate.value = String(rec.date || getTodayStr()).slice(0, 10);
+        fVehicle.value = String(rec.vehicleNo || '').toUpperCase();
+        fDiesel.value = rec.dieselValue ?? '';
+        fProduct.value = rec.product || '';
+        fTransport.value = rec.transport || '';
+        fDestination.value = rec.destination || '';
+        renderSlipPreview();
+      }
+
+      function resetFormForNew() {
+        setFormData({
+          indentNo: getNextIndentNo(),
+          date: getTodayStr(),
+          vehicleNo: '',
+          dieselValue: '',
+          product: 'Roofing Sheets',
+          transport: '',
+          destination: ''
+        });
+      }
+
+      function renderSlipPreview() {
+        const data = getFormData();
+        document.getElementById('f-from-preview').textContent =
+          `From:  ${data.product || '—'} / ${data.transport || '—'} / ${data.destination || '—'}`;
+        document.getElementById('f-diesel-unit-lbl').textContent =
+          state.settings.rupeePrefix ? '₹' : 'Liters';
+
+        const html = build2UpSlipHtml(data);
+        document.getElementById('preview-slip-mount').innerHTML = html;
+        document.getElementById('print-only-root').innerHTML = html;
+        scaleSlipPreview();
+      }
+
+      function scaleSlipPreview() {
+        const stage = document.getElementById('slip-preview-stage');
+        const wrapper = document.getElementById('slip-scale-wrapper');
+        const slipEl = wrapper.querySelector('.slip-sheet-2up');
+        if (!stage || !wrapper || !slipEl) return;
+
+        // Measure actual pixel width of 21.2cm in this browser
+        const slipW = slipEl.offsetWidth || 801;
+        const slipH = slipEl.offsetHeight || 559;
+        const availW = Math.max(200, stage.clientWidth - 24);
+        const scale = Math.min(1, availW / slipW);
+
+        wrapper.style.width = `${slipW}px`;
+        wrapper.style.height = `${slipH}px`;
+        wrapper.style.transform = `scale(${scale})`;
+        // Adjust stage height so there's no empty whitespace below scaled slip
+        stage.style.height = `${Math.ceil(slipH * scale) + 26}px`;
+        document.getElementById('preview-scale-pct').textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      window.addEventListener('resize', scaleSlipPreview);
+
+      [fIndentNo, fDate, fVehicle, fDiesel, fProduct, fTransport, fDestination].forEach((el) => {
+        el.addEventListener('input', () => {
+          if (el === fVehicle) {
+            const pos = el.selectionStart;
+            el.value = el.value.toUpperCase();
+            try { el.setSelectionRange(pos, pos); } catch (e) {}
+          }
+          renderSlipPreview();
+        });
+      });
+
+      document.getElementById('btn-reset-form').addEventListener('click', () => {
+        resetFormForNew();
+        showToast(`Ready for Indent #${fIndentNo.value}`);
+      });
+
+      /* ======================================================================
+         Save Indent (Local + Shared Cloud Sync)
+         ====================================================================== */
+      async function saveCurrentIndent(andPrint = false) {
+        const form = document.getElementById('indent-form');
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        const data = getFormData();
+        const record = {
+          indentNo: Number(data.indentNo),
+          date: data.date.slice(0, 10),
+          vehicleNo: data.vehicleNo.toUpperCase(),
+          dieselValue: Number(data.dieselValue),
+          product: data.product,
+          transport: data.transport,
+          destination: data.destination
+        };
+
+        const saveBtn = document.getElementById('btn-save-indent');
+        const saveTxt = document.getElementById('btn-save-text');
+        saveBtn.disabled = true;
+
+        if (state.settings.cloudUrl) {
+          saveTxt.textContent = 'Syncing to Shared Sheet...';
+          try {
+            const res = await fetch(state.settings.cloudUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(record)
+            });
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Cloud save failed');
+            if (json.indentNo) {
+              record.indentNo = Number(json.indentNo);
+              fIndentNo.value = record.indentNo;
+              renderSlipPreview();
+            }
+            upsertLocalRecord(record);
+            showToast(`Saved Indent #${record.indentNo} to Shared Master Log`);
+          } catch (err) {
+            // Fallback to local save so data is never lost
+            upsertLocalRecord(record);
+            showToast(`Cloud sync failed (${err.message}). Saved locally.`);
+          }
+        } else {
+          upsertLocalRecord(record);
+          showToast(`Saved Indent #${record.indentNo} locally`);
+        }
+
+        saveBtn.disabled = false;
+        saveTxt.textContent = 'Save to Master Log';
+        renderLogTable();
+
+        if (andPrint) {
+          setTimeout(() => window.print(), 150);
+        }
+      }
+
+      function upsertLocalRecord(rec) {
+        const idx = state.logs.findIndex((r) => Number(r.indentNo) === Number(rec.indentNo));
+        if (idx >= 0) {
+          state.logs[idx] = rec;
+        } else {
+          state.logs.push(rec);
+        }
+        state.logs.sort((a, b) => Number(b.indentNo) - Number(a.indentNo));
+        saveLocalLogs();
+      }
+
+      document.getElementById('indent-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveCurrentIndent(false);
+      });
+
+      document.getElementById('btn-save-and-print').addEventListener('click', () => {
+        saveCurrentIndent(true);
+      });
+
+      document.getElementById('btn-print-slip').addEventListener('click', () => {
+        renderSlipPreview();
+        window.print();
+      });
+
+      /* ======================================================================
+         Quick Lookup by Indent No.
+         ====================================================================== */
+      document.getElementById('quick-lookup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = Number(document.getElementById('quick-lookup-input').value.trim());
+        if (!q) {
+          showToast('Enter an Indent Number to look up');
+          return;
+        }
+        const found = state.logs.find((r) => Number(r.indentNo) === q);
+        if (!found) {
+          showToast(`Indent Record No. ${q} not found`);
+          return;
+        }
+        setFormData(found);
+        switchTab('tab-entry');
+        showToast(`Loaded Indent #${q} into 2-Up Slip Preview`);
+      });
+
+      /* ======================================================================
+         Master Verification Log Table & Cloud Refresh
+         ====================================================================== */
+      function renderLogTable() {
+        const tbody = document.getElementById('master-log-tbody');
+        const q = (document.getElementById('log-search').value || '').trim().toLowerCase();
+
+        const filtered = state.logs.filter((r) => {
+          if (!q) return true;
+          return (
+            String(r.indentNo).includes(q) ||
+            String(r.date).toLowerCase().includes(q) ||
+            String(r.vehicleNo).toLowerCase().includes(q) ||
+            String(r.product).toLowerCase().includes(q) ||
+            String(r.transport).toLowerCase().includes(q) ||
+            String(r.destination).toLowerCase().includes(q)
+          );
+        });
+
+        document.getElementById('tab-log-count').textContent = state.logs.length;
+        document.getElementById('log-showing-count').textContent = filtered.length;
+        const totDiesel = filtered.reduce((acc, r) => acc + (Number(r.dieselValue) || 0), 0);
+        document.getElementById('log-total-diesel').textContent = state.settings.rupeePrefix
+          ? `₹${totDiesel.toLocaleString()}`
+          : `${totDiesel.toLocaleString()} L`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">No matching indent records found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((r) => {
+          const valStr = state.settings.rupeePrefix ? `₹${Number(r.dieselValue || 0).toLocaleString()}` : Number(r.dieselValue || 0).toLocaleString();
+          return `
+            <tr class="hover:bg-forest-50/70 cursor-pointer transition" data-indent="${r.indentNo}">
+              <td class="py-2.5 px-3.5 font-extrabold text-forest-900 tabular-nums">${escapeHtml(r.indentNo)}</td>
+              <td class="py-2.5 px-3.5 text-slate-700 tabular-nums whitespace-nowrap">${escapeHtml(r.date)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.vehicleNo)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-slate-900 tabular-nums">${escapeHtml(valStr)}</td>
+              <td class="py-2.5 px-3.5 text-slate-700">${escapeHtml(r.product)}</td>
+              <td class="py-2.5 px-3.5 text-slate-700">${escapeHtml(r.transport)}</td>
+              <td class="py-2.5 px-3.5 text-slate-700">${escapeHtml(r.destination)}</td>
+              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+                <button type="button" class="btn-row-print px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-900 text-white text-[11px] font-bold transition" data-indent="${r.indentNo}">Load &amp; Print</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-indent]').forEach((tr) => {
+          tr.addEventListener('click', (e) => {
+            const id = Number(tr.dataset.indent);
+            const rec = state.logs.find((r) => Number(r.indentNo) === id);
+            if (!rec) return;
+            setFormData(rec);
+            switchTab('tab-entry');
+            if (e.target.classList.contains('btn-row-print')) {
+              setTimeout(() => window.print(), 150);
+            } else {
+              showToast(`Loaded Indent #${id} into Slip Preview`);
+            }
+          });
+        });
+      }
+
+      document.getElementById('log-search').addEventListener('input', renderLogTable);
+
+      async function refreshFromCloud(silent = false) {
+        if (!state.settings.cloudUrl) {
+          if (!silent) showToast('Configure a Google Apps Script URL in the Setup tab first');
+          return;
+        }
+        try {
+          const sep = state.settings.cloudUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${state.settings.cloudUrl}${sep}action=list`);
+          const json = await res.json();
+          if (!json.ok || !Array.isArray(json.rows)) {
+            throw new Error(json.error || 'Invalid response');
+          }
+          state.logs = json.rows.sort((a, b) => Number(b.indentNo) - Number(a.indentNo));
+          saveLocalLogs();
+          renderLogTable();
+          if (!silent) showToast(`Synced ${state.logs.length} records from Shared Master Log`);
+        } catch (err) {
+          if (!silent) showToast(`Refresh failed: ${err.message}`);
+        }
+      }
+
+      document.getElementById('btn-refresh-cloud').addEventListener('click', () => refreshFromCloud(false));
+
+      /* ======================================================================
+         Excel (.xlsx) & CSV Export + Import
+         ====================================================================== */
+      function getExportRows() {
+        const sorted = state.logs.slice().sort((a, b) => Number(a.indentNo) - Number(b.indentNo));
+        return [
+          ['Indent No', 'Date', 'Vehicle No', 'Diesel Value', 'Product', 'Transport', 'Destination'],
+          ...sorted.map((r) => [
+            Number(r.indentNo),
+            String(r.date || '').slice(0, 10),
+            String(r.vehicleNo || ''),
+            Number(r.dieselValue || 0),
+            String(r.product || ''),
+            String(r.transport || ''),
+            String(r.destination || '')
+          ])
+        ];
+      }
+
+      function exportCsv() {
+        const rows = getExportRows();
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = rows.map((r) => r.map(esc).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `VNC_Master_Verification_Log_${getTodayStr()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported Master Verification Log (.csv)');
+      }
+
+      document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('Offline mode: falling back to CSV export');
+          exportCsv();
+          return;
+        }
+        try {
+          const rows = getExportRows();
+          const ws = XLSX.utils.aoa_to_sheet(rows);
+          ws['!cols'] = [
+            { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 14 },
+            { wch: 20 }, { wch: 22 }, { wch: 20 }
+          ];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Master Verification Log');
+          XLSX.writeFile(wb, `VNC_Master_Verification_Log_${getTodayStr()}.xlsx`);
+          showToast('Exported Excel (.xlsx) with "Master Verification Log" sheet');
+        } catch (err) {
+          exportCsv();
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+
+      // Import Excel or CSV
+      document.getElementById('input-import-excel').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            let rows = [];
+            if (typeof XLSX !== 'undefined') {
+              const wb = XLSX.read(evt.target.result, { type: 'array' });
+              const sheetName = wb.SheetNames.includes('Master Verification Log')
+                ? 'Master Verification Log'
+                : wb.SheetNames[0];
+              rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
+            } else {
+              const text = new TextDecoder().decode(evt.target.result);
+              rows = text.split(/\r?\n/).map((line) => line.split(',').map((c) => c.replace(/^"|"$/g, '')));
+            }
+
+            let importedCount = 0;
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              if (!r || !r[0]) continue;
+              const indentNo = Number(r[0]);
+              if (isNaN(indentNo)) continue;
+              upsertLocalRecord({
+                indentNo,
+                date: String(r[1] || getTodayStr()).slice(0, 10),
+                vehicleNo: String(r[2] || '').toUpperCase(),
+                dieselValue: Number(r[3] || 0),
+                product: String(r[4] || ''),
+                transport: String(r[5] || ''),
+                destination: String(r[6] || '')
+              });
+              importedCount++;
+            }
+            renderLogTable();
+            showToast(`Imported ${importedCount} indent records`);
+          } catch (err) {
+            showToast('Could not parse file. Ensure it matches the 7-column format.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+        e.target.value = '';
+      });
+
+      /* ======================================================================
+         Setup Tab: Logos, Currency Toggle, Cloud URL, Script Copy
+         ====================================================================== */
+      function renderSetupUI() {
+        document.getElementById('setup-vnc-preview').innerHTML = state.settings.vncLogo
+          ? `<img src="${state.settings.vncLogo}" class="max-h-full max-w-full object-contain" alt="VNC Logo">`
+          : DEFAULT_VNC_SVG;
+
+        document.getElementById('setup-ioc-preview').innerHTML = state.settings.iocLogo
+          ? `<img src="${state.settings.iocLogo}" class="max-h-full max-w-full object-contain" alt="IndianOil Logo">`
+          : DEFAULT_IOC_SVG;
+
+        document.getElementById('toggle-rupee-prefix').checked = !!state.settings.rupeePrefix;
+        document.getElementById('cloud-url-input').value = state.settings.cloudUrl || '';
+
+        const isCloud = Boolean(state.settings.cloudUrl);
+        document.getElementById('sync-status-dot').className = isCloud
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-gold-400';
+        document.getElementById('sync-status-text').textContent = isCloud
+          ? 'Connected to Shared Master Log'
+          : 'Local Mode (Offline)';
+      }
+
+      function handleLogoUpload(inputEl, key, label) {
+        inputEl.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            state.settings[key] = evt.target.result;
+            saveSettings();
+            renderSetupUI();
+            renderSlipPreview();
+            showToast(`${label} updated on all slips`);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+      }
+
+      handleLogoUpload(document.getElementById('upload-vnc-logo'), 'vncLogo', 'VNC Logo');
+      handleLogoUpload(document.getElementById('upload-ioc-logo'), 'iocLogo', 'IndianOil Logo');
+
+      document.getElementById('clear-vnc-logo').addEventListener('click', () => {
+        state.settings.vncLogo = '';
+        saveSettings();
+        renderSetupUI();
+        renderSlipPreview();
+        showToast('VNC Logo reset to default');
+      });
+
+      document.getElementById('clear-ioc-logo').addEventListener('click', () => {
+        state.settings.iocLogo = '';
+        saveSettings();
+        renderSetupUI();
+        renderSlipPreview();
+        showToast('IndianOil Logo reset to default');
+      });
+
+      document.getElementById('toggle-rupee-prefix').addEventListener('change', (e) => {
+        state.settings.rupeePrefix = e.target.checked;
+        saveSettings();
+        renderSlipPreview();
+        renderLogTable();
+      });
+
+      document.getElementById('btn-save-cloud-url').addEventListener('click', async () => {
+        const url = document.getElementById('cloud-url-input').value.trim();
+        state.settings.cloudUrl = url;
+        saveSettings();
+        renderSetupUI();
+        if (url) {
+          showToast('Connecting to Shared Master Log...');
+          await refreshFromCloud(false);
+        } else {
+          showToast('Switched to Local Mode');
+        }
+      });
+
+      document.getElementById('btn-clear-cloud-url').addEventListener('click', () => {
+        state.settings.cloudUrl = '';
+        saveSettings();
+        renderSetupUI();
+        showToast('Disconnected — using Local Mode');
+      });
+
+      document.getElementById('gas-code-block').textContent = GAS_BACKEND_CODE;
+
+      document.getElementById('btn-copy-gas').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = GAS_BACKEND_CODE;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Google Apps Script code copied to clipboard');
+        } catch (err) {
+          showToast('Copy failed — please select and copy manually');
+        }
+        document.body.removeChild(ta);
+      });
+
+      /* ======================================================================
+         Initialization
+         ====================================================================== */
+      loadLocalState();
+      renderSetupUI();
+      renderLogTable();
+      resetFormForNew();
+
+      if (state.settings.cloudUrl) {
+        refreshFromCloud(true).then(() => {
+          fIndentNo.value = getNextIndentNo();
+          renderSlipPreview();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
