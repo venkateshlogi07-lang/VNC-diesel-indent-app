@@ -1,0 +1,8 @@
+{
+  "appId": "com.vnc.dieselindent",
+  "appName": "VNC Diesel Indent",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
